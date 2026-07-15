@@ -1,101 +1,131 @@
 # Convbox-DiagClaw
 
+**Your Marketing Doctor**
+
 Maintained by [RTOAI](https://www.rto.ai/).
 
 [简体中文](README.zh-CN.md)
 
-An open Agent Skill for diagnosing DTC ecommerce growth, paid media,
-attribution, profit, creative performance, and onsite conversion with
-Convbox first-party attribution data.
+Convbox-DiagClaw is a lightweight, open Agent Skill for DTC ecommerce
+marketing diagnosis. It turns natural-language questions into focused
+analysis using Convbox first-party attribution data, then returns quantified
+findings, prioritized next steps, and daily, weekly, or custom-window reports.
 
-> **Status: Preview.** The skill is suitable for evaluation and internal
-> analyst workflows. Recommendations are advisory and require human review
-> before changing bids, budgets, campaigns, or storefronts.
+> **Status: Preview.** Convbox-DiagClaw is a starting point toward
+> diagnosis-as-a-service. It is ready for evaluation and analyst-assisted
+> workflows, but recommendations still require human review before execution.
 
-## What It Does
+## Diagnose Before You Optimize
 
-Convbox-DiagClaw routes natural-language questions to focused analysis
-plans. It compares ad-platform reporting with first-party attribution and
-produces evidence-backed findings and next steps.
+Dashboards show what changed. Convbox-DiagClaw is designed to help explain
+why it changed and what should be investigated next.
+
+The working loop is:
+
+```text
+Natural-language question
+        -> automatic scenario routing
+        -> first-party data retrieval
+        -> diagnosis and comparison
+        -> prioritized recommendations
+        -> daily / weekly / custom report
+```
+
+The skill does not depend on users memorizing analysis-plan names. It detects
+intent, selects the relevant diagnostic workflow, keeps metric definitions
+consistent, and states when missing data prevents a reliable conclusion.
+
+## Capability Layers
+
+| Layer | What it covers | Representative outputs |
+|---|---|---|
+| Monitor and diagnose | Growth anomalies, ROAS and CPA changes, attribution gaps, tracking health, creative and campaign performance, funnel loss, profit quality | Root-cause findings, quantified gaps, ranked issues |
+| Optimize | Budget allocation, scaling decisions, bid strategy, audience efficiency, retargeting incrementality | Prioritized recommendations with supporting evidence |
+| Report | Daily pulse, weekly review, monthly or custom-window analysis, role-specific reporting | Decision-ready summaries for marketing teams and operators |
+
+Monitoring is host-triggered or scheduled batch analysis. It is not a
+real-time streaming alert service.
+
+## Why Convbox-DiagClaw
+
+- **First-party data as the decision foundation:** Convbox attribution metrics
+  are the primary source of truth for diagnosis; Meta and Google self-reported
+  metrics are comparison signals.
+- **Automatic routing:** users ask a business question in natural language and
+  the skill selects the relevant analysis plan or plan chain.
+- **Quantified attribution discrepancies:** the skill can calculate and rank
+  platform over-reporting by percentage and conversion-value gap instead of
+  only saying that numbers disagree.
+- **Portable across agent ecosystems:** the same open skill is designed for
+  Claude Code, Codex, OpenClaw, Hermes, WorkBuddy, GitHub Copilot, and other
+  hosts that support `SKILL.md` workflows and HTTPS access.
+- **Open and adaptable:** customers and contributors can inspect the rules,
+  adjust analysis plans, or propose new diagnostic scenarios.
+- **Human-controlled execution:** the skill recommends and explains; it does
+  not silently change campaigns, bids, budgets, or storefronts.
+
+## Example Questions
+
+```text
+My Meta ROAS fell last week. Can you diagnose the cause?
+Why do Meta and Google report more conversions than our first-party data?
+Which channels can safely receive more budget?
+Where are customers dropping out of the onsite funnel?
+Create a weekly paid-media review and prioritize what we should fix first.
+```
 
 Representative workflows include:
 
-- Growth health and daily or weekly performance reviews
-- ROAS decline, CPA increase, and campaign anomaly diagnosis
-- Channel and campaign budget allocation
-- Attribution discrepancy and tracking-health analysis
-- Creative performance, fatigue, and ad quality analysis
+- Growth health and campaign anomaly diagnosis
+- ROAS decline and CPA increase decomposition
+- Platform-reported versus first-party attribution discrepancy analysis
+- Tracking and match-rate health checks
+- Channel, campaign, audience, and creative performance analysis
 - Site funnel, landing-page reception, and add-to-cart diagnosis
+- Budget allocation, scaling, and bid-strategy guidance
 - Profit quality and retargeting incrementality analysis
 
-Example prompts:
+## Install
+
+### Ask your agent
 
 ```text
-Why did Meta ROAS drop last week?
-Which channels should receive more budget?
-Where are customers dropping out of the onsite funnel?
-Why do Google Ads and store revenue disagree?
+Inspect https://github.com/RTOAI/Convbox-DiagClaw and its SKILL.md first.
+Then install the convbox-diagclaw skill for my agent. After installation,
+help me configure CONVBOX_API_KEY using secure environment settings. Never
+print the key or write it into the repository, prompts, or logs.
 ```
 
-## Design Principles
+### One command
 
-- **First-party truth first:** scaling decisions use Convbox `roas`; platform
-  `ad_net_roas` is comparison data, not a substitute.
-- **No conclusions from missing data:** empty or uninstrumented dimensions are
-  reported as limitations.
-- **Consistent caliber:** comparisons use the same attribution model, goal, and
-  date-window length.
-- **Human execution:** the skill recommends actions but does not modify ad or
-  commerce platforms.
-- **Credential isolation:** `CONVBOX_API_KEY` is read from the environment and
-  must never be written to prompts, logs, or repository files.
+Install with the open Agent Skills CLI (Node.js 18+):
 
-## Repository Layout
-
-```text
-.
-|-- SKILL.md                 # Agent entry point, routing, and safety rules
-|-- functions.md             # Data contracts and scenario catalog
-|-- access.yaml              # Convbox API request and response dictionary
-|-- plans/                   # Atomic analysis blueprints
-|-- utilities/
-|   `-- config-health-check/ # Credential, connectivity, and schema checker
-|-- CONTRIBUTING.md
-|-- SECURITY.md
-`-- LICENSE
+```bash
+npx skills add RTOAI/Convbox-DiagClaw --skill convbox-diagclaw -g
 ```
+
+The installer detects supported agents and lets the user select the target.
+To install manually for Codex:
+
+```bash
+git clone https://github.com/RTOAI/Convbox-DiagClaw.git \
+  ~/.codex/skills/convbox-diagclaw
+```
+
+For another agent client, clone the repository into its documented skill
+directory or point the client at this repository root.
 
 ## Requirements
 
 - A skill-capable AI agent that can read `SKILL.md` and make HTTPS requests
 - A Convbox account with a valid API key
-- Python 3.10+ and PyYAML 6.x only when using `config-health-check`
+- Python 3.10+ and PyYAML 6.x only for the optional health checker
 
-The hosted Convbox API is a separate service. This repository's open-source
-license does not grant API access or override the service terms associated
-with a Convbox account.
+The hosted Convbox API is a separate service. The repository license does not
+grant API access or override the service terms associated with a Convbox
+account.
 
-## Installation
-
-Install globally with the open Agent Skills CLI (Node.js 18+):
-
-```bash
-npx skills add RTOAI/convbox-diagclaw -g
-```
-
-The installer detects supported agents and lets you choose the target. To
-install manually for Codex instead:
-
-```bash
-git clone https://github.com/RTOAI/convbox-diagclaw.git \
-  ~/.codex/skills/convbox-diagclaw
-```
-
-For another agent client without `npx skills` support, clone the repository
-into that client's documented skill directory or point the client at this
-repository root.
-
-Configure the API key in the process environment. Never add the real value to
+Configure the API key in the process environment. Do not add the real value to
 an `.env` file that may be committed.
 
 macOS or Linux:
@@ -131,42 +161,60 @@ The checker never prints the API key. It reports `OK`, `WARN`, `FAIL`, or
 
 ## How Analysis Is Routed
 
-1. `SKILL.md` identifies the user's intent and business prerequisites.
+1. `SKILL.md` identifies intent and required business context.
 2. `functions.md` selects the scenario, data interfaces, tier, and readiness.
-3. `access.yaml` defines the exact API request and response fields.
+3. `access.yaml` defines exact API request and response fields.
 4. The matching file in `plans/` defines data preparation, comparison,
    diagnosis, and recommended next steps.
-5. The agent reports plans used and states any data or business-input limits.
+5. The agent reports the plans used and states data or business-input limits.
+
+## Repository Layout
+
+```text
+.
+|-- SKILL.md                 # Agent entry point, routing, and safety rules
+|-- functions.md             # Data contracts and scenario catalog
+|-- access.yaml              # Convbox API request and response dictionary
+|-- plans/                   # Atomic analysis blueprints
+|-- utilities/
+|   `-- config-health-check/ # Credential, connectivity, and schema checker
+|-- CONTRIBUTING.md
+|-- SECURITY.md
+`-- LICENSE
+```
 
 ## Data And Safety Boundaries
 
 - The skill consumes aggregated Convbox API responses; it does not perform
   customer-level ETL.
-- Platform passthrough endpoints are for discrepancy analysis and must not be
-  added directly to first-party attribution metrics.
-- Profit analysis requires configured cost data. Bid-target analysis requires
+- Platform passthrough data is for discrepancy analysis and must not be added
+  directly to first-party attribution metrics.
+- Profit analysis requires configured cost data. Precise bid guidance requires
   a confirmed gross margin or an explicit user assumption.
+- Empty or unavailable data is reported as a limitation, never fabricated.
 - Outputs can vary by model. Validate high-impact recommendations with a human
   analyst and the relevant platform before execution.
 - Do not include customer exports, API responses, account IDs, or validation
   evidence in issues or pull requests.
 
-## Project Status
+## Direction
+
+The current release focuses on diagnosis, recommendations, and reporting.
+Future directions may include a unified severity framework, human-approved
+execution, persistent customer context, recommendation feedback loops, and
+shareable report artifacts. These are roadmap directions, not current release
+commitments.
 
 Scenario readiness is authoritative in the **Development status** column of
-[`functions.md`](functions.md). Existing plan files may still be marked
-`In-dev`; the presence of a plan does not by itself mean production readiness.
+[`functions.md`](functions.md). A plan file alone does not imply production
+readiness.
 
-## Contributing
+## Contributing And Security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes to metric caliber, API fields,
-or recommendation thresholds must include the source and a reproducible test
-case that contains no customer data.
-
-## Security
-
-Do not open a public issue for leaked credentials, unauthorized data exposure,
-or API authorization problems. Follow [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) before changing metric definitions, API
+fields, or recommendation thresholds. Report credentials, unauthorized data
+exposure, and authorization issues through [SECURITY.md](SECURITY.md), not a
+public issue.
 
 ## License
 
